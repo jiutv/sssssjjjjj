@@ -524,7 +524,8 @@ public class DetailActivity extends BaseVbActivity<ActivityDetailBinding> {
         int width = mBinding.previewPlayer.getWidth();
         if (width <= 0) width = ScreenUtils.getScreenWidth();
         int height = (int) ((long) width * size[1] / size[0]);
-        height = Math.max(ConvertUtils.dp2px(140), Math.min(height, ConvertUtils.dp2px(340)));
+        // 只缩小、不放大：宽画幅去掉上下黑边；4:3 等偏窄片源保持原来的 250dp，避免整页被撑高
+        height = Math.max(ConvertUtils.dp2px(140), Math.min(height, ConvertUtils.dp2px(250)));
         resizePreview(height);
     }
 
