@@ -30,6 +30,7 @@ import android.text.style.ForegroundColorSpan;
 import android.util.Rational;
 import android.util.TypedValue;
 import android.view.KeyEvent;
+import android.view.TextureView;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
@@ -599,7 +600,10 @@ public class DetailActivity extends BaseVbActivity<ActivityDetailBinding> {
         player.addOnStateChangeListener(new VideoView.SimpleOnStateChangeListener() {
             @Override
             public void onPlayStateChanged(int playState) {
-                if (playState == VideoView.STATE_PLAYING) applyPreviewAspect();
+                if (playState == VideoView.STATE_PLAYING) {
+                    applyPreviewAspect();
+                    scheduleBakedBarDetect();
+                }
             }
         });
         applyPreviewAspect();
@@ -622,9 +626,10 @@ public class DetailActivity extends BaseVbActivity<ActivityDetailBinding> {
         mAspectSizeRetry = 0;
         int width = mBinding.previewPlayer.getWidth();
         if (width <= 0) width = ScreenUtils.getScreenWidth();
-        int height = (int) ((long) width * size[1] / size[0]);
+        float aspect = mContentAspect > 0 ? mContentAspect : (float) size[0] / size[1];
+        int height = (int) (width / aspect);
         // 只缩小、不放大：宽画幅去掉上下黑边；4:3 等偏窄片源保持原来的 250dp，避免整页被撑高
-        height = Math.max(ConvertUtils.dp2px(140), Math.min(height, ConvertUtils.dp2px(250)));
+        height = Math.max(ConvertUtils.dp2px(120), Math.min(height, ConvertUtils.dp2px(250)));
         resizePreview(height);
     }
 
@@ -639,6 +644,108 @@ public class DetailActivity extends BaseVbActivity<ActivityDetailBinding> {
             playerLp.height = height;
             mBinding.previewPlayer.setLayoutParams(playerLp);
         }
+    }
+
+    // ---------- 片源自带黑边时自动裁剪 ----------
+
+    private boolean mCropChecked = false;
+    private int mCropAttempt = 0;
+    /** 检测到的真实画面比例（去掉片源自带黑边后），0 表示没检测到 */
+    private float mContentAspect = 0f;
+
+    private void scheduleBakedBarDetect() {
+        if (mCropChecked) return;
+        mBinding.previewPlayer.postDelayed(this::detectBakedBars, 1200);
+    }
+
+    /**
+     * 有些片源把宽银幕画面压进了 16:9 画布里（黑边是视频内容的一部分），
+     * 只看元数据比例是去不掉的。这里从 TextureView 抓一帧，检测上下纯黑行，
+     * 算出真实画面比例后，用 CENTER_CROP + 等高容器把它裁掉。
+     */
+    private void detectBakedBars() {
+        if (mCropChecked || fullWindows || playFragment == null || playFragment.getPlayer() == null) return;
+        // 用户手动设过画面比例就不干预
+        if (Hawk.get(HawkConfig.PLAY_SCALE, 0) != 0) {
+            mCropChecked = true;
+            return;
+        }
+        VideoView player = playFragment.getPlayer();
+        int[] size = player.getVideoSize();
+        TextureView textureView = findTextureView(player);
+        if (size == null || size[0] <= 0 || size[1] <= 0
+                || textureView == null || !textureView.isAvailable()) {
+            if (mCropAttempt++ < 6) {
+                mBinding.previewPlayer.postDelayed(this::detectBakedBars, 1000);
+            }
+            return;
+        }
+        int bw = 160;
+        int bh = Math.max(24, Math.round(bw * (float) size[1] / size[0]));
+        Bitmap frame;
+        try {
+            frame = textureView.getBitmap(bw, bh);
+        } catch (Throwable t) {
+            frame = null;
+        }
+        if (frame == null) {
+            if (mCropAttempt++ < 6) {
+                mBinding.previewPlayer.postDelayed(this::detectBakedBars, 1000);
+            }
+            return;
+        }
+        int topBar = 0;
+        while (topBar < bh / 2 && isDarkRow(frame, topBar)) topBar++;
+        int bottomBar = 0;
+        while (bottomBar < bh / 2 && isDarkRow(frame, bh - 1 - bottomBar)) bottomBar++;
+        frame.recycle();
+
+        float videoAspect = (float) size[0] / size[1];
+        boolean symmetric = Math.abs(topBar - bottomBar) <= Math.max(1, bh * 0.02f);
+        if (topBar >= bh * 0.02f && bottomBar >= bh * 0.02f
+                && topBar <= bh * 0.35f && symmetric) {
+            int contentHeight = Math.max(1, size[1] - Math.round((topBar + bottomBar) * (float) size[1] / bh));
+            float contentAspect = (float) size[0] / contentHeight;
+            if (contentAspect > videoAspect + 0.02f) {
+                mContentAspect = contentAspect;
+                mCropChecked = true;
+                player.setScreenScaleType(VideoView.SCREEN_SCALE_CENTER_CROP);
+                applyPreviewAspect();
+                return;
+            }
+        }
+        // 可能是暗场景误判，再抓几帧确认
+        if (mCropAttempt++ < 6) {
+            mBinding.previewPlayer.postDelayed(this::detectBakedBars, 1500);
+        } else {
+            mCropChecked = true;
+        }
+    }
+
+    private static boolean isDarkRow(Bitmap bmp, int y) {
+        int w = bmp.getWidth();
+        int step = Math.max(1, w / 24);
+        int dark = 0;
+        int total = 0;
+        for (int x = 0; x < w; x += step) {
+            int c = bmp.getPixel(x, y);
+            int luma = (((c >> 16) & 0xFF) * 3 + ((c >> 8) & 0xFF) * 6 + (c & 0xFF)) / 10;
+            if (luma < 24) dark++;
+            total++;
+        }
+        return total > 0 && dark >= total * 0.92f;
+    }
+
+    private static TextureView findTextureView(View view) {
+        if (view instanceof TextureView) return (TextureView) view;
+        if (view instanceof ViewGroup) {
+            ViewGroup group = (ViewGroup) view;
+            for (int i = 0; i < group.getChildCount(); i++) {
+                TextureView found = findTextureView(group.getChildAt(i));
+                if (found != null) return found;
+            }
+        }
+        return null;
     }
 
     private void initReceiver() {
@@ -2050,7 +2157,16 @@ public class DetailActivity extends BaseVbActivity<ActivityDetailBinding> {
         playFragment.changedLandscape(fullWindows);
         //activity处理预览尺寸(全屏/非全屏预览)
         mBinding.previewPlayer.setLayoutParams(fullWindows ? windowsFull : windowsPreview);
-        if (!fullWindows) {
+        if (fullWindows) {
+            // 进全屏时恢复用户设置的画面比例（自动裁黑边只作用于竖屏预览）
+            if (playFragment != null && playFragment.getPlayer() != null) {
+                playFragment.getPlayer().setScreenScaleType(Hawk.get(HawkConfig.PLAY_SCALE, 0));
+            }
+        } else {
+            if (mContentAspect > 0 && Hawk.get(HawkConfig.PLAY_SCALE, 0) == 0
+                    && playFragment != null && playFragment.getPlayer() != null) {
+                playFragment.getPlayer().setScreenScaleType(VideoView.SCREEN_SCALE_CENTER_CROP);
+            }
             mBinding.previewPlayer.postDelayed(this::applyPreviewAspect, 200);
         }
         mBinding.mGridView.setVisibility(fullWindows ? View.GONE : View.VISIBLE);
