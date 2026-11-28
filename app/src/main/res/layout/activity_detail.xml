@@ -69,6 +69,37 @@
                             android:layout_height="match_parent"
                             android:scaleType="centerCrop"
                             android:src="@drawable/img_loading_placeholder" />
+
+                        <!-- 数据源角标：封面右下角，点击换源 -->
+                        <TextView
+                            android:id="@+id/tvSite"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="bottom|end"
+                            android:layout_margin="5dp"
+                            android:background="@drawable/bg_source_badge"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:ellipsize="end"
+                            android:maxWidth="96dp"
+                            android:maxLines="1"
+                            android:singleLine="true"
+                            android:paddingHorizontal="6dp"
+                            android:paddingVertical="3dp"
+                            android:textColor="#FFFFFF"
+                            android:textSize="9sp"
+                            tools:text="金牌影视" />
+
+                        <!-- 无痕浏览标识（开启时显示，叠在封面右上角） -->
+                        <ImageView
+                            android:id="@+id/iv_private_browsing"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="top|end"
+                            android:layout_margin="5dp"
+                            android:src="@drawable/ic_private_browsing"
+                            android:visibility="gone"
+                            tools:visibility="visible" />
                     </FrameLayout>
 
                     <LinearLayout
@@ -221,50 +252,6 @@
                         android:text="下载"
                         android:textColor="?attr/skin_text_primary"
                         android:textSize="12sp" />
-                </LinearLayout>
-
-                <!-- 数据源胶囊（当前站点，点击换源） -->
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginHorizontal="14dp"
-                    android:layout_marginTop="10dp"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <TextView
-                        android:id="@+id/tvSite"
-                        android:background="@drawable/bg_source_pill"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:drawableLeft="@drawable/dot_accent"
-                        android:drawableRight="@drawable/ic_change_20"
-                        android:drawablePadding="6dp"
-                        android:ellipsize="end"
-                        android:maxWidth="230dp"
-                        android:maxLines="1"
-                        android:singleLine="true"
-                        tools:text="金牌 · 影视资源"
-                        android:textColor="?attr/skin_text_primary"
-                        android:textSize="12sp"
-                        android:paddingHorizontal="12dp"
-                        android:paddingVertical="7dp" />
-
-                    <Space
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1" />
-
-                    <ImageView
-                        android:id="@+id/iv_private_browsing"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginLeft="4dp"
-                        android:layout_gravity="center_vertical"
-                        android:paddingLeft="6dp"
-                        android:src="@drawable/ic_private_browsing"
-                        android:visibility="gone"
-                        tools:visibility="visible" />
                 </LinearLayout>
 
                 <View

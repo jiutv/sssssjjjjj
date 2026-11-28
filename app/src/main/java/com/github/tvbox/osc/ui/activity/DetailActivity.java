@@ -483,6 +483,13 @@ public class DetailActivity extends BaseVbActivity<ActivityDetailBinding> {
         }
     }
 
+    /** 数据源角标文案：站点名常形如「金牌 | 影视资源」，角标空间小，只取竖线前的主名 */
+    private String shortSourceName(String name) {
+        if (TextUtils.isEmpty(name)) return "未知站点";
+        String shortName = name.split("[|｜]")[0].trim();
+        return TextUtils.isEmpty(shortName) ? name.trim() : shortName;
+    }
+
     private void initReceiver() {
         // 注册广播接收器
         if (mHomeKeyReceiver == null) {
@@ -1329,7 +1336,7 @@ public class DetailActivity extends BaseVbActivity<ActivityDetailBinding> {
                     mBinding.tvName.setText(TextUtils.isEmpty(mVideo.name) ? "暂无信息" : mVideo.name);
                     SourceBean detailSource = ApiConfig.get().getSource(mVideo.sourceKey);
                     String srcName = detailSource == null ? null : detailSource.getName();
-                    mBinding.tvSite.setText(TextUtils.isEmpty(srcName) ? "未知站点" : srcName);
+                    mBinding.tvSite.setText(shortSourceName(srcName));
                     bindDetailInfo(mVideo);
                     rebuildPlaySources();
 
