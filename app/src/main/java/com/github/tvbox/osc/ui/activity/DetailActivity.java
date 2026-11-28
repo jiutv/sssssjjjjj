@@ -1329,7 +1329,7 @@ public class DetailActivity extends BaseVbActivity<ActivityDetailBinding> {
                     mBinding.tvName.setText(TextUtils.isEmpty(mVideo.name) ? "暂无信息" : mVideo.name);
                     SourceBean detailSource = ApiConfig.get().getSource(mVideo.sourceKey);
                     String srcName = detailSource == null ? null : detailSource.getName();
-                    mBinding.tvSite.setText("来源：" + (TextUtils.isEmpty(srcName) ? "未知" : srcName));
+                    mBinding.tvSite.setText(TextUtils.isEmpty(srcName) ? "未知站点" : srcName);
                     bindDetailInfo(mVideo);
                     rebuildPlaySources();
 
@@ -1579,7 +1579,7 @@ public class DetailActivity extends BaseVbActivity<ActivityDetailBinding> {
         mBinding.tvDirector.setVisibility(View.GONE);
         mBinding.tvActor.setVisibility(View.GONE);
         mBinding.tvNote.setVisibility(View.GONE);
-        mBinding.tvSite.setText("来源：");
+        mBinding.tvSite.setText("加载中…");
         mBinding.mGridViewFlag.setVisibility(View.GONE);
         mBinding.mGridView.setVisibility(View.VISIBLE);
         mBinding.mEmptyPlaylist.setVisibility(View.GONE);
