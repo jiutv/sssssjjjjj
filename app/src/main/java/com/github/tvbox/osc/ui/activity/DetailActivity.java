@@ -73,6 +73,7 @@ import com.github.tvbox.osc.ui.adapter.SeriesFlagAdapter;
 import com.github.tvbox.osc.ui.dialog.AllVodSeriesBottomDialog;
 import com.github.tvbox.osc.ui.dialog.AllVodSeriesRightDialog;
 import com.github.tvbox.osc.ui.dialog.CastListDialog;
+import com.github.tvbox.osc.ui.dialog.DanmuSettingDialog;
 import com.github.tvbox.osc.ui.dialog.QuickSearchDialog;
 import com.github.tvbox.osc.ui.dialog.VideoDetailDialog;
 import com.github.tvbox.osc.ui.fragment.PlayFragment;
@@ -100,6 +101,7 @@ import com.lzy.okgo.callback.AbsCallback;
 import com.lzy.okgo.model.Response;
 import com.orhanobut.hawk.Hawk;
 import com.squareup.picasso.Picasso;
+import xyz.doikki.videoplayer.player.VideoView;
 
 import org.greenrobot.eventbus.EventBus;
 import org.greenrobot.eventbus.Subscribe;
@@ -266,6 +268,17 @@ public class DetailActivity extends BaseVbActivity<ActivityDetailBinding> {
             playFragment = new PlayFragment();
             getSupportFragmentManager().beginTransaction().add(R.id.previewPlayer, playFragment).commit();
             getSupportFragmentManager().beginTransaction().show(playFragment).commitAllowingStateLoss();
+            // 播放器跟着视频真实比例调整高度，避免上下黑边
+            if (playFragment.getPlayer() != null) {
+                playFragment.getPlayer().addOnStateChangeListener(new VideoView.SimpleOnStateChangeListener() {
+                    @Override
+                    public void onPlayStateChanged(int playState) {
+                        if (playState == VideoView.STATE_PLAYING) {
+                            mBinding.previewPlayer.postDelayed(DetailActivity.this::applyPreviewAspect, 150);
+                        }
+                    }
+                });
+            }
         }
 
         findViewById(R.id.ll_title).setOnClickListener(view -> {
@@ -276,13 +289,14 @@ public class DetailActivity extends BaseVbActivity<ActivityDetailBinding> {
                     .asCustom(new VideoDetailDialog(this, vodInfo))
                     .show();
         });
-        findViewById(R.id.tvDownload).setOnClickListener(new View.OnClickListener() {
+        findViewById(R.id.llDownload).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
                 if (!ensureDetailReady()) return;
                 use1DMDownload();
             }
         });
+        findViewById(R.id.llDanmu).setOnClickListener(v -> new DanmuSettingDialog(this).show());
         mBinding.tvChangeSource.setOnClickListener(v -> quickSourceChange());
         mBinding.tvSort.setOnClickListener(new View.OnClickListener() {
             @SuppressLint("NotifyDataSetChanged")
@@ -291,11 +305,11 @@ public class DetailActivity extends BaseVbActivity<ActivityDetailBinding> {
                 sortSeries();
             }
         });
-        mBinding.tvCast.setOnClickListener(v -> {
+        mBinding.llCast.setOnClickListener(v -> {
             if (!ensureDetailReady()) return;
             showCastDialog();
         });
-        mBinding.tvCollect.setOnClickListener(new View.OnClickListener() {
+        mBinding.llCollect.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 if (!ensureDetailReady()) return;
@@ -464,30 +478,42 @@ public class DetailActivity extends BaseVbActivity<ActivityDetailBinding> {
      * 未收藏：背景 = 玻璃卡底 + icon tint = skin_text_primary + 文字 = "加入收藏"
      */
     private void applyCollectState(boolean collected) {
-        TextView btn = mBinding.tvCollect;
-        btn.setText(collected ? "取消收藏" : "加入收藏");
-        btn.setBackgroundResource(collected
+        mBinding.tvCollect.setText(collected ? "取消收藏" : "加入收藏");
+        mBinding.llCollect.setBackgroundResource(collected
                 ? R.drawable.bg_tool_chip_filled
                 : R.drawable.bg_tool_chip);
-        btn.setTextColor(resolveSkinColor(collected
+        int color = resolveSkinColor(collected
                 ? R.attr.skin_on_accent
-                : R.attr.skin_text_primary));
-
-        Drawable[] drawables = btn.getCompoundDrawables();
-        if (drawables[0] != null) {
-            Drawable icon = drawables[0].mutate();
-            icon.setTint(resolveSkinColor(collected
-                    ? R.attr.skin_on_accent
-                    : R.attr.skin_text_primary));
-            btn.setCompoundDrawables(icon, null, null, null);
-        }
+                : R.attr.skin_text_primary);
+        mBinding.tvCollect.setTextColor(color);
+        mBinding.ivCollectIcon.setColorFilter(color);
     }
 
-    /** 数据源角标文案：站点名常形如「金牌 | 影视资源」，角标空间小，只取竖线前的主名 */
-    private String shortSourceName(String name) {
-        if (TextUtils.isEmpty(name)) return "未知站点";
-        String shortName = name.split("[|｜]")[0].trim();
-        return TextUtils.isEmpty(shortName) ? name.trim() : shortName;
+    /**
+     * 预览播放器：按视频真实宽高比调整容器高度，去掉上下/左右黑边。
+     * 只在竖屏预览态生效，全屏交给播放器自己处理。
+     */
+    private void applyPreviewAspect() {
+        if (fullWindows || playFragment == null || playFragment.getPlayer() == null) return;
+        int[] size = playFragment.getPlayer().getVideoSize();
+        if (size == null || size[0] <= 0 || size[1] <= 0) return;
+        int width = ScreenUtils.getScreenWidth();
+        int height = (int) ((long) width * size[1] / size[0]);
+        height = Math.max(ConvertUtils.dp2px(150), Math.min(height, ConvertUtils.dp2px(340)));
+        resizePreview(height);
+    }
+
+    private void resizePreview(int height) {
+        ViewGroup.LayoutParams placeLp = mBinding.previewPlayerPlace.getLayoutParams();
+        if (placeLp != null && placeLp.height != height) {
+            placeLp.height = height;
+            mBinding.previewPlayerPlace.setLayoutParams(placeLp);
+        }
+        ViewGroup.LayoutParams playerLp = mBinding.previewPlayer.getLayoutParams();
+        if (playerLp != null && playerLp.height != height) {
+            playerLp.height = height;
+            mBinding.previewPlayer.setLayoutParams(playerLp);
+        }
     }
 
     private void initReceiver() {
@@ -1336,7 +1362,7 @@ public class DetailActivity extends BaseVbActivity<ActivityDetailBinding> {
                     mBinding.tvName.setText(TextUtils.isEmpty(mVideo.name) ? "暂无信息" : mVideo.name);
                     SourceBean detailSource = ApiConfig.get().getSource(mVideo.sourceKey);
                     String srcName = detailSource == null ? null : detailSource.getName();
-                    mBinding.tvSite.setText(shortSourceName(srcName));
+                    mBinding.tvSite.setText(TextUtils.isEmpty(srcName) ? "未知站点" : srcName);
                     bindDetailInfo(mVideo);
                     rebuildPlaySources();
 
@@ -1902,7 +1928,7 @@ public class DetailActivity extends BaseVbActivity<ActivityDetailBinding> {
 
         //全屏下禁用详情页几个按键的焦点 防止上键跑过来
         mBinding.tvSort.setFocusable(!fullWindows);
-        mBinding.tvCollect.setFocusable(!fullWindows);
+        mBinding.llCollect.setFocusable(!fullWindows);
         toggleSubtitleTextSize();
     }
 
