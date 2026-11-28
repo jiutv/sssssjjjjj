@@ -13,6 +13,8 @@ import android.content.IntentFilter;
 import android.content.pm.ActivityInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
+import android.graphics.Bitmap;
+import android.graphics.Color;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.Icon;
@@ -101,6 +103,7 @@ import com.lzy.okgo.callback.AbsCallback;
 import com.lzy.okgo.model.Response;
 import com.orhanobut.hawk.Hawk;
 import com.squareup.picasso.Picasso;
+import com.squareup.picasso.Target;
 import xyz.doikki.videoplayer.player.VideoView;
 
 import org.greenrobot.eventbus.EventBus;
@@ -135,6 +138,7 @@ public class DetailActivity extends BaseVbActivity<ActivityDetailBinding> {
     }
 
     private PlayFragment playFragment = null;
+    private Target mPosterTintTarget;
     private SourceViewModel sourceViewModel;
     private Movie.Video mVideo;
     private VodInfo vodInfo;
@@ -405,9 +409,102 @@ public class DetailActivity extends BaseVbActivity<ActivityDetailBinding> {
         if (getTheme().resolveAttribute(R.attr.skin_page, value, true)) {
             pageColor = value.data;
         }
+        // 默认遮罩：半透明黑 → 页面底色，等封面主色回来后再替换成同色系
         mBinding.bgScrim.setBackground(new GradientDrawable(
                 GradientDrawable.Orientation.TOP_BOTTOM,
-                new int[]{0x4D000000, pageColor}));
+                new int[]{0x40000000, blendColor(pageColor, 0xFF000000, 0.35f), pageColor}));
+    }
+
+    /**
+     * 取封面主色给整页背景着色：顶部保留封面色调，向下过渡到页面底色。
+     * 背景图改成铺满整屏后，滚动时不会再出现 460dp 处的色块断层。
+     */
+    private void applyPosterTint(int seed) {
+        TypedValue value = new TypedValue();
+        int pageColor = 0xFF000000;
+        if (getTheme().resolveAttribute(R.attr.skin_page, value, true)) {
+            pageColor = value.data;
+        }
+        // 主色压暗并收一下饱和度，保证白色正文可读，也不会让浅色皮肤变脏
+        float[] hsv = new float[3];
+        Color.colorToHSV(seed, hsv);
+        hsv[1] = Math.max(0.25f, Math.min(hsv[1], 0.70f));
+        hsv[2] = 0.30f;
+        int tintDark = blendColor(Color.HSVToColor(hsv), pageColor, 0.35f);
+        // 整页都用封面同色系：顶部半透明黑，中段主色，底部再压暗一点，滚动全程不出断层
+        mBinding.bgScrim.setBackground(new GradientDrawable(
+                GradientDrawable.Orientation.TOP_BOTTOM,
+                new int[]{0x40000000, tintDark, blendColor(tintDark, pageColor, 0.55f)}));
+    }
+
+    private void loadPosterTint(String picUrl) {
+        Target target = new Target() {
+            @Override
+            public void onBitmapLoaded(Bitmap bitmap, Picasso.LoadedFrom from) {
+                mPosterTintTarget = null;
+                if (bitmap == null || isFinishing()) return;
+                applyPosterTint(dominantColor(bitmap));
+            }
+
+            @Override
+            public void onBitmapFailed(Exception e, Drawable errorDrawable) {
+                mPosterTintTarget = null;
+            }
+
+            @Override
+            public void onPrepareLoad(Drawable placeHolderDrawable) {
+            }
+        };
+        // Picasso 对 Target 是弱引用，必须自己持有，避免回调被回收
+        mPosterTintTarget = target;
+        Picasso.get().load(picUrl).resize(24, 24).centerCrop().into(target);
+    }
+
+    /** 取海报主色：按 4bit 色桶统计，偏向有彩度的色块，避免整张图偏灰/偏黑 */
+    private static int dominantColor(Bitmap bitmap) {
+        int w = bitmap.getWidth();
+        int h = bitmap.getHeight();
+        int[] pixels = new int[w * h];
+        bitmap.getPixels(pixels, 0, w, 0, 0, w, h);
+        int bucketCount = 1 << 12;
+        int[] counts = new int[bucketCount];
+        long[] sumR = new long[bucketCount];
+        long[] sumG = new long[bucketCount];
+        long[] sumB = new long[bucketCount];
+        for (int pixel : pixels) {
+            if (((pixel >>> 24) & 0xFF) < 128) continue;
+            int r = (pixel >> 16) & 0xFF;
+            int g = (pixel >> 8) & 0xFF;
+            int b = pixel & 0xFF;
+            int index = ((r >> 4) << 8) | ((g >> 4) << 4) | (b >> 4);
+            counts[index]++;
+            sumR[index] += r;
+            sumG[index] += g;
+            sumB[index] += b;
+        }
+        int best = -1;
+        double bestScore = 0;
+        for (int i = 0; i < bucketCount; i++) {
+            if (counts[i] == 0) continue;
+            int r = (int) (sumR[i] / counts[i]);
+            int g = (int) (sumG[i] / counts[i]);
+            int b = (int) (sumB[i] / counts[i]);
+            int chroma = Math.max(r, Math.max(g, b)) - Math.min(r, Math.min(g, b));
+            double score = counts[i] * (32.0 + chroma);
+            if (score > bestScore) {
+                bestScore = score;
+                best = Color.rgb(r, g, b);
+            }
+        }
+        return best == -1 ? Color.GRAY : best;
+    }
+
+    private static int blendColor(int base, int tint, float ratio) {
+        float rest = 1f - ratio;
+        int r = (int) (((base >> 16) & 0xFF) * rest + ((tint >> 16) & 0xFF) * ratio);
+        int g = (int) (((base >> 8) & 0xFF) * rest + ((tint >> 8) & 0xFF) * ratio);
+        int b = (int) ((base & 0xFF) * rest + (tint & 0xFF) * ratio);
+        return Color.rgb(r, g, b);
     }
 
     /**
@@ -418,12 +515,14 @@ public class DetailActivity extends BaseVbActivity<ActivityDetailBinding> {
         if (!TextUtils.isEmpty(picUrl)) {
             mBinding.ivDetailBg.setVisibility(View.VISIBLE);
             // 修复：按控件实际尺寸解码 + 居中裁剪，避免模糊背景按原图全尺寸解码/输出造成卡顿
-            // Hero 区高度 460dp（含 250dp 预览播放器 + 下方封面信息区）
+            // 背景铺满整屏，滚动到底也不会有色块断层；半分辨率解码即可（模糊底看不出差别）
             Picasso.get().load(picUrl)
-                    .resize(ScreenUtils.getScreenWidth(), ConvertUtils.dp2px(460))
+                    .resize(ScreenUtils.getScreenWidth() / 2, ScreenUtils.getScreenHeight() / 2)
                     .centerCrop()
                     .transform(new BlurTransformation())
                     .into(mBinding.ivDetailBg);
+            // 用封面主色给整页背景着色
+            loadPosterTint(picUrl);
             // 封面图：112x160dp（2:3），圆角 10dp
             Picasso.get().load(picUrl)
                     .placeholder(R.drawable.img_loading_placeholder)
@@ -1664,10 +1763,12 @@ public class DetailActivity extends BaseVbActivity<ActivityDetailBinding> {
         }
         mBinding.ivDetailBg.setVisibility(View.VISIBLE);
         Picasso.get().load(picUrl)
-                .resize(ScreenUtils.getScreenWidth(), ConvertUtils.dp2px(460))
+                .resize(ScreenUtils.getScreenWidth() / 2, ScreenUtils.getScreenHeight() / 2)
                 .centerCrop()
                 .transform(new BlurTransformation())
                 .into(mBinding.ivDetailBg);
+        // 头部先渲染时就把背景主色一起算出来，避免等网络数据
+        loadPosterTint(picUrl);
         Picasso.get().load(picUrl)
                 .placeholder(R.drawable.img_loading_placeholder)
                 .error(R.drawable.img_loading_placeholder)

@@ -6,20 +6,20 @@
     android:layout_height="match_parent"
     android:background="?attr/skin_page_bg">
 
-    <!-- 详情页背景：本剧封面高斯模糊（Hero 区 460dp，含预览播放器 + 封面信息区） -->
+    <!-- 详情页背景：本剧封面高斯模糊，铺满整屏，滚动时不会出现色块断层 -->
     <ImageView
         android:id="@+id/ivDetailBg"
         android:layout_width="match_parent"
-        android:layout_height="460dp"
+        android:layout_height="match_parent"
         android:scaleType="centerCrop"
         android:visibility="invisible"
         tools:visibility="visible" />
 
-    <!-- 背景遮罩：向下渐变过渡到页面底色 -->
+    <!-- 背景遮罩：顶部保留封面色彩，向下渐变过渡到页面底色 -->
     <View
         android:id="@+id/bgScrim"
         android:layout_width="match_parent"
-        android:layout_height="460dp" />
+        android:layout_height="match_parent" />
 
     <LinearLayout
         android:id="@+id/llLayout"
