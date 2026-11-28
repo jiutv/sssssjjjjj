@@ -167,6 +167,47 @@
                     android:textSize="12sp"
                     android:visibility="gone" />
 
+                <!-- 数据源胶囊（当前站点，点击换源）：放在投屏等功能行上方 -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="14dp"
+                    android:layout_marginTop="12dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/tvSite"
+                        android:background="@drawable/bg_source_pill"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:drawableLeft="@drawable/dot_accent"
+                        android:drawableRight="@drawable/ic_change_20"
+                        android:drawablePadding="6dp"
+                        android:ellipsize="end"
+                        android:maxWidth="230dp"
+                        android:maxLines="1"
+                        android:singleLine="true"
+                        tools:text="金牌 · 影视资源"
+                        android:textColor="?attr/skin_text_primary"
+                        android:textSize="12sp"
+                        android:paddingHorizontal="12dp"
+                        android:paddingVertical="7dp" />
+
+                    <Space
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1" />
+
+                    <ImageView
+                        android:id="@+id/iv_private_browsing"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:src="@drawable/ic_private_browsing"
+                        android:visibility="gone"
+                        tools:visibility="visible" />
+                </LinearLayout>
+
                 <!-- 四枚等宽功能：图标在上、文字在下 -->
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -297,47 +338,6 @@
                     android:background="?attr/skin_card"
                     android:layout_marginHorizontal="14dp"
                     android:layout_marginTop="14dp"/>
-
-                <!-- 数据源胶囊（当前站点，点击换源）—— 位于「播放源」上方 -->
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginHorizontal="14dp"
-                    android:layout_marginTop="12dp"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <TextView
-                        android:id="@+id/tvSite"
-                        android:background="@drawable/bg_source_pill"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:drawableLeft="@drawable/dot_accent"
-                        android:drawableRight="@drawable/ic_change_20"
-                        android:drawablePadding="6dp"
-                        android:ellipsize="end"
-                        android:maxWidth="230dp"
-                        android:maxLines="1"
-                        android:singleLine="true"
-                        tools:text="金牌 · 影视资源"
-                        android:textColor="?attr/skin_text_primary"
-                        android:textSize="12sp"
-                        android:paddingHorizontal="12dp"
-                        android:paddingVertical="7dp" />
-
-                    <Space
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1" />
-
-                    <ImageView
-                        android:id="@+id/iv_private_browsing"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:src="@drawable/ic_private_browsing"
-                        android:visibility="gone"
-                        tools:visibility="visible" />
-                </LinearLayout>
 
                 <!-- 搜索结果里同剧的多个播放源：显示源名称和地址，点击直接切源 -->
                 <LinearLayout

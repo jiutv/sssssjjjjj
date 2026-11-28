@@ -241,6 +241,9 @@ public class DetailActivity extends BaseVbActivity<ActivityDetailBinding> {
         super.onResume();
         openBackgroundPlay = false;
         playServerSwitch(false);
+        if (showPreview) {
+            mBinding.previewPlayer.postDelayed(this::applyPreviewAspect, 800);
+        }
         mBinding.ivPrivateBrowsing.postDelayed(NotificationUtils::cancelAll, 800);
     }
 
@@ -269,16 +272,7 @@ public class DetailActivity extends BaseVbActivity<ActivityDetailBinding> {
             getSupportFragmentManager().beginTransaction().add(R.id.previewPlayer, playFragment).commit();
             getSupportFragmentManager().beginTransaction().show(playFragment).commitAllowingStateLoss();
             // 播放器跟着视频真实比例调整高度，避免上下黑边
-            if (playFragment.getPlayer() != null) {
-                playFragment.getPlayer().addOnStateChangeListener(new VideoView.SimpleOnStateChangeListener() {
-                    @Override
-                    public void onPlayStateChanged(int playState) {
-                        if (playState == VideoView.STATE_PLAYING) {
-                            mBinding.previewPlayer.postDelayed(DetailActivity.this::applyPreviewAspect, 150);
-                        }
-                    }
-                });
-            }
+            bindPreviewAspect();
         }
 
         findViewById(R.id.ll_title).setOnClickListener(view -> {
@@ -489,6 +483,29 @@ public class DetailActivity extends BaseVbActivity<ActivityDetailBinding> {
         mBinding.ivCollectIcon.setColorFilter(color);
     }
 
+    private int mAspectBindRetry = 0;
+    private int mAspectSizeRetry = 0;
+
+    /** Fragment 视图是异步创建的，等播放器实例就绪后再挂状态回调 */
+    private void bindPreviewAspect() {
+        if (playFragment == null || fullWindows) return;
+        VideoView player = playFragment.getPlayer();
+        if (player == null) {
+            if (mAspectBindRetry++ < 25) {
+                mBinding.previewPlayer.postDelayed(this::bindPreviewAspect, 200);
+            }
+            return;
+        }
+        mAspectBindRetry = 0;
+        player.addOnStateChangeListener(new VideoView.SimpleOnStateChangeListener() {
+            @Override
+            public void onPlayStateChanged(int playState) {
+                if (playState == VideoView.STATE_PLAYING) applyPreviewAspect();
+            }
+        });
+        applyPreviewAspect();
+    }
+
     /**
      * 预览播放器：按视频真实宽高比调整容器高度，去掉上下/左右黑边。
      * 只在竖屏预览态生效，全屏交给播放器自己处理。
@@ -496,10 +513,18 @@ public class DetailActivity extends BaseVbActivity<ActivityDetailBinding> {
     private void applyPreviewAspect() {
         if (fullWindows || playFragment == null || playFragment.getPlayer() == null) return;
         int[] size = playFragment.getPlayer().getVideoSize();
-        if (size == null || size[0] <= 0 || size[1] <= 0) return;
-        int width = ScreenUtils.getScreenWidth();
+        if (size == null || size[0] <= 0 || size[1] <= 0) {
+            // 宽高还没回填，稍后重试
+            if (mAspectSizeRetry++ < 40) {
+                mBinding.previewPlayer.postDelayed(this::applyPreviewAspect, 250);
+            }
+            return;
+        }
+        mAspectSizeRetry = 0;
+        int width = mBinding.previewPlayer.getWidth();
+        if (width <= 0) width = ScreenUtils.getScreenWidth();
         int height = (int) ((long) width * size[1] / size[0]);
-        height = Math.max(ConvertUtils.dp2px(150), Math.min(height, ConvertUtils.dp2px(340)));
+        height = Math.max(ConvertUtils.dp2px(140), Math.min(height, ConvertUtils.dp2px(340)));
         resizePreview(height);
     }
 
@@ -1923,6 +1948,9 @@ public class DetailActivity extends BaseVbActivity<ActivityDetailBinding> {
         playFragment.changedLandscape(fullWindows);
         //activity处理预览尺寸(全屏/非全屏预览)
         mBinding.previewPlayer.setLayoutParams(fullWindows ? windowsFull : windowsPreview);
+        if (!fullWindows) {
+            mBinding.previewPlayer.postDelayed(this::applyPreviewAspect, 200);
+        }
         mBinding.mGridView.setVisibility(fullWindows ? View.GONE : View.VISIBLE);
         mBinding.mGridViewFlag.setVisibility(fullWindows ? View.GONE : View.VISIBLE);
 
