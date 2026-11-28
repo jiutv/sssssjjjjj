@@ -112,6 +112,12 @@
                         app:tint="?attr/skin_text_primary" />
                 </LinearLayout>
 
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginStart="16dp"
+                    android:background="?attr/skin_card_border" />
+
                 <LinearLayout
                     android:id="@+id/showFastSearch"
                     android:layout_width="match_parent"
@@ -385,6 +391,8 @@
                     android:id="@+id/llMediaCodec"
                     android:layout_width="match_parent"
                     android:layout_height="56dp"
+                    android:background="?android:selectableItemBackground"
+                    android:focusable="true"
                     android:gravity="center_vertical"
                     android:orientation="horizontal"
                     android:paddingHorizontal="16dp">
@@ -430,6 +438,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="56dp"
                     android:background="?android:selectableItemBackground"
+                    android:focusable="true"
                     android:gravity="center_vertical"
                     android:orientation="horizontal"
                     android:paddingHorizontal="16dp">

@@ -398,28 +398,25 @@
                 <LinearLayout
                     android:id="@+id/mEmptyPlaylist"
                     android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:layout_gravity="center"
-                    android:gravity="center_horizontal"
-                    android:orientation="horizontal"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:orientation="vertical"
+                    android:paddingVertical="@dimen/dp_40"
                     tools:visibility="gone">
 
                     <ImageView
                         android:layout_width="@dimen/dp_128"
                         android:layout_height="@dimen/dp_128"
-                        android:layout_gravity="center"
                         android:src="@drawable/icon_empty" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_gravity="center"
-                        android:layout_marginStart="@dimen/dp_10"
-                        android:layout_marginLeft="@dimen/dp_10"
+                        android:layout_marginTop="@dimen/dp_10"
                         android:gravity="center"
                         android:text="暂无播放数据"
-
-                        />
+                        android:textColor="?attr/skin_text_secondary"
+                        android:textSize="13sp" />
                 </LinearLayout>
 
                 <LinearLayout
@@ -518,6 +515,8 @@
                         android:id="@+id/tvSort"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:background="?android:selectableItemBackground"
+                        android:focusable="true"
                         android:text="倒序"
                         android:drawableRight="@drawable/ic_sort_18"
                         android:textColor="?attr/skin_text_primary"
@@ -536,6 +535,8 @@
                         android:id="@+id/tv_all_series"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:background="?android:selectableItemBackground"
+                        android:focusable="true"
                         android:text="布局·智能"
                         android:drawableRight="@drawable/ic_expand_all_18"
                         android:textColor="?attr/skin_text_primary"

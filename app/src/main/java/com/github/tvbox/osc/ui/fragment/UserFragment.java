@@ -247,6 +247,20 @@ public class UserFragment extends BaseLazyFragment {
                         }
 
                         @Override
+                        public void onError(Response<String> response) {
+                            Throwable th = response.getException();
+                            if (th != null) th.printStackTrace();
+                            mActivity.runOnUiThread(new Runnable() {
+                                @Override
+                                public void run() {
+                                    if (posterAdapter.getItemCount() == 0) {
+                                        showEmpty();
+                                    }
+                                }
+                            });
+                        }
+
+                        @Override
                         public String convertResponse(okhttp3.Response response) throws Throwable {
                             return response.body().string();
                         }
@@ -275,7 +289,8 @@ public class UserFragment extends BaseLazyFragment {
         if (videos.size() > heroCount) {
             rail = new ArrayList<>(videos.subList(heroCount, videos.size()));
         } else {
-            rail = new ArrayList<>(videos);
+            // 数据不够 Hero + 额外海报，只显示 Hero，避免同一批数据在 Hero 和网格里重复出现
+            rail = new ArrayList<>();
         }
         posterAdapter.setNewData(rail);
         tvHotCount.setText("共 " + videos.size() + " 部");
