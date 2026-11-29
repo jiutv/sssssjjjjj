@@ -575,14 +575,18 @@ public class DetailActivity extends BaseVbActivity<ActivityDetailBinding> {
      */
     private void applyCollectState(boolean collected) {
         mBinding.tvCollect.setText(collected ? "取消收藏" : "加入收藏");
-        mBinding.llCollect.setBackgroundResource(collected
-                ? R.drawable.bg_tool_chip_filled
-                : R.drawable.bg_tool_chip);
-        int color = resolveSkinColor(collected
+        mBinding.flCollectBg.setBackgroundResource(collected
+                ? R.drawable.bg_tool_circle_filled
+                : R.drawable.bg_tool_circle);
+        int iconColor = resolveSkinColor(collected
                 ? R.attr.skin_on_accent
                 : R.attr.skin_text_primary);
-        mBinding.tvCollect.setTextColor(color);
-        mBinding.ivCollectIcon.setColorFilter(color);
+        // 标签在圆形按钮外侧，不能沿用 on_accent，否则浅色皮肤下白字不可读
+        int labelColor = resolveSkinColor(collected
+                ? R.attr.skin_accent
+                : R.attr.skin_text_primary);
+        mBinding.tvCollect.setTextColor(labelColor);
+        mBinding.ivCollectIcon.setColorFilter(iconColor);
     }
 
     private void initReceiver() {

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  详情页功能块 — 圆形玻璃底
+  默认：低透明白玻璃 + 细描边；聚焦：accent 描边；按下：轻微高亮
+  配合 duplicateParentState 使用（焦点画在父 LinearLayout 上）
+-->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_focused="true">
+        <shape android:shape="oval">
+            <solid android:color="?attr/skin_card" />
+            <stroke
+                android:width="2dp"
+                android:color="?attr/skin_accent" />
+        </shape>
+    </item>
+    <item android:state_pressed="true">
+        <shape android:shape="oval">
+            <solid android:color="?attr/skin_accent_soft" />
+            <stroke
+                android:width="0.8dp"
+                android:color="?attr/skin_card_border" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="oval">
+            <solid android:color="?attr/skin_card" />
+            <stroke
+                android:width="0.8dp"
+                android:color="?attr/skin_card_border" />
+        </shape>
+    </item>
+</selector>
