@@ -17,7 +17,9 @@ import com.google.gson.reflect.TypeToken;
 
 import com.orhanobut.hawk.Hawk;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -166,6 +168,40 @@ public class RoomDataManger {
             CacheManager.delete(MD5.string2MD5(key), 0);
         }
         Hawk.delete(indexKey);
+    }
+
+    /**
+     * 已看集：从进度索引反查某个线路下看过的集名。
+     * 索引里存的是 sourceKey+vodId+flag+playIndex+playNote，无法可靠拆分，
+     * 所以用「去前缀后 endsWith(集名)」匹配，正序/倒序都适用。
+     */
+    public static Set<String> getSeenSeriesNames(String sourceKey, String vodId, String flag,
+                                                 List<VodInfo.VodSeries> seriesList) {
+        Set<String> seen = new HashSet<>();
+        if (TextUtils.isEmpty(sourceKey) || TextUtils.isEmpty(vodId)
+                || flag == null || seriesList == null || seriesList.isEmpty()) {
+            return seen;
+        }
+        List<String> keys = Hawk.get(progressIndexKey(sourceKey, vodId), new ArrayList<String>());
+        if (keys.isEmpty()) return seen;
+        String prefix = sourceKey + vodId + flag;
+        List<String> rests = new ArrayList<>();
+        for (String key : keys) {
+            if (key != null && key.startsWith(prefix)) {
+                rests.add(key.substring(prefix.length()));
+            }
+        }
+        if (rests.isEmpty()) return seen;
+        for (VodInfo.VodSeries series : seriesList) {
+            if (series == null || TextUtils.isEmpty(series.name)) continue;
+            for (String rest : rests) {
+                if (rest.endsWith(series.name)) {
+                    seen.add(series.name);
+                    break;
+                }
+            }
+        }
+        return seen;
     }
 
     public static List<VodInfo> getAllVodRecord(int limit) {

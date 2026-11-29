@@ -847,6 +847,30 @@ public class DetailActivity extends BaseVbActivity<ActivityDetailBinding> {
         seriesSegment = Math.max(0, vodInfo.playIndex / SERIES_SEGMENT_SIZE);
         applySeriesData();
         rebuildSeriesJumpBar();
+        loadSeenSeries();
+    }
+
+    /** 异步查询当前线路下已看的集，回填选集三态（已看/当前/未看） */
+    private void loadSeenSeries() {
+        if (vodInfo == null || vodInfo.seriesMap == null || vodInfo.playFlag == null) return;
+        final VodInfo info = vodInfo;
+        final String flag = vodInfo.playFlag;
+        final java.util.List<VodInfo.VodSeries> full = new java.util.ArrayList<>(fullSeries());
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                final java.util.Set<String> seen =
+                        RoomDataManger.getSeenSeriesNames(info.sourceKey, info.id, flag, full);
+                runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        if (vodInfo == info && flag.equals(vodInfo.playFlag)) {
+                            seriesAdapter.setSeenNames(seen);
+                        }
+                    }
+                });
+            }
+        }).start();
     }
 
     /** 选集分段条：每 30 集一段，点击切换下方网格显示的分段 */
