@@ -11,6 +11,8 @@ import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.ShapeDrawable;
 import android.graphics.drawable.shapes.RectShape;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.text.TextUtils;
 import android.util.TypedValue;
 import android.view.Gravity;
@@ -63,6 +65,18 @@ public class UserFragment extends BaseLazyFragment {
 
     /** Hero 轮播最多展示的影片数 */
     private static final int HERO_VIDEO_COUNT = 10;
+    /** Hero 自动轮播间隔 */
+    private static final long HERO_AUTO_INTERVAL = 5000L;
+
+    private final Handler heroAutoHandler = new Handler(Looper.getMainLooper());
+    private final Runnable heroAutoRunnable = new Runnable() {
+        @Override
+        public void run() {
+            if (heroPager == null || heroAdapter == null || heroAdapter.getRealCount() <= 1) return;
+            heroPager.setCurrentItem(heroPager.getCurrentItem() + 1, true);
+            heroAutoHandler.postDelayed(this, HERO_AUTO_INTERVAL);
+        }
+    };
 
     private HomePosterAdapter posterAdapter;
     private HomeHeroAdapter heroAdapter;
@@ -145,6 +159,17 @@ public class UserFragment extends BaseLazyFragment {
         });
         heroPager.setAdapter(heroAdapter);
         heroPager.setOffscreenPageLimit(1);
+        // 视差：相邻页淡出并轻微缩小，切换不再像硬切
+        heroPager.setPageTransformer(false, new ViewPager.PageTransformer() {
+            @Override
+            public void transformPage(View page, float position) {
+                float abs = Math.min(1f, Math.abs(position));
+                page.setAlpha(1f - abs * 0.45f);
+                float scale = 1f - abs * 0.06f;
+                page.setScaleX(scale);
+                page.setScaleY(scale);
+            }
+        });
         heroPager.addOnPageChangeListener(new ViewPager.OnPageChangeListener() {
             @Override
             public void onPageScrolled(int position, float positionOffset, int positionOffsetPixels) {
@@ -160,6 +185,12 @@ public class UserFragment extends BaseLazyFragment {
 
             @Override
             public void onPageScrollStateChanged(int state) {
+                if (state == ViewPager.SCROLL_STATE_DRAGGING) {
+                    // 用户手动滑动时暂停自动轮播
+                    stopHeroAuto();
+                } else if (state == ViewPager.SCROLL_STATE_IDLE) {
+                    startHeroAuto();
+                }
             }
         });
 
@@ -296,6 +327,12 @@ public class UserFragment extends BaseLazyFragment {
         tvHotCount.setText("共 " + videos.size() + " 部");
         tvHotEmpty.setVisibility(rail.isEmpty() ? View.VISIBLE : View.GONE);
         showSuccess();
+        // 海报轨轻微上浮淡入，避免数据到达时整块内容硬闪出来
+        if (!rail.isEmpty()) {
+            rvHot.setAlpha(0f);
+            rvHot.setTranslationY(dp(12));
+            rvHot.animate().alpha(1f).translationY(0f).setDuration(280).start();
+        }
     }
 
     private void setupHero() {
@@ -305,6 +342,7 @@ public class UserFragment extends BaseLazyFragment {
         bindHeroInfo(heroVideos.get(0));
         buildHeroDots(heroVideos.size(), 0);
         applyHeroTint(heroVideos.get(0));
+        startHeroAuto();
     }
 
     private void bindHeroInfo(Movie.Video vod) {
@@ -568,8 +606,32 @@ public class UserFragment extends BaseLazyFragment {
     }
 
     @Override
+    public void onPause() {
+        super.onPause();
+        stopHeroAuto();
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        startHeroAuto();
+    }
+
+    private void startHeroAuto() {
+        heroAutoHandler.removeCallbacks(heroAutoRunnable);
+        if (heroAdapter != null && heroAdapter.getRealCount() > 1) {
+            heroAutoHandler.postDelayed(heroAutoRunnable, HERO_AUTO_INTERVAL);
+        }
+    }
+
+    private void stopHeroAuto() {
+        heroAutoHandler.removeCallbacks(heroAutoRunnable);
+    }
+
+    @Override
     public void onDestroy() {
         super.onDestroy();
+        stopHeroAuto();
         if (tintAnimator != null) {
             tintAnimator.cancel();
             tintAnimator = null;
