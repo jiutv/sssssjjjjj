@@ -6,6 +6,9 @@
     android:layout_height="wrap_content"
     android:layout_marginEnd="12dp"
     android:background="?attr/skin_card_bg"
+    android:focusable="true"
+    android:focusableInTouchMode="true"
+    android:foreground="@drawable/selector_home_item_focus"
     android:orientation="vertical"
     android:padding="8dp">
 

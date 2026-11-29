@@ -261,6 +261,20 @@ public class UserFragment extends BaseLazyFragment {
                         }
 
                         @Override
+                        public void onError(Response<String> response) {
+                            Throwable th = response.getException();
+                            if (th != null) th.printStackTrace();
+                            mActivity.runOnUiThread(new Runnable() {
+                                @Override
+                                public void run() {
+                                    if (posterAdapter.getItemCount() == 0) {
+                                        showEmpty();
+                                    }
+                                }
+                            });
+                        }
+
+                        @Override
                         public String convertResponse(okhttp3.Response response) throws Throwable {
                             return response.body().string();
                         }
