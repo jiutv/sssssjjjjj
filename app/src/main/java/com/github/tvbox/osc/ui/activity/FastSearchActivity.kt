@@ -261,7 +261,9 @@ class FastSearchActivity : BaseVbActivity<ActivityFastSearchBinding>(), TextWatc
 
     private fun initHistorySearch() {
         val mSearchHistory: List<String> = Hawk.get(HawkConfig.HISTORY_SEARCH, ArrayList())
-        mBinding.llHistory.visibility = if (mSearchHistory.isNotEmpty()) View.VISIBLE else View.GONE
+        val hasHistory = mSearchHistory.isNotEmpty()
+        mBinding.flHistory.visibility = if (hasHistory) View.VISIBLE else View.GONE
+        mBinding.tvHistoryEmpty.visibility = if (hasHistory) View.GONE else View.VISIBLE
         mBinding.flHistory.adapter = object : TagAdapter<String?>(mSearchHistory) {
             override fun getView(parent: FlowLayout, position: Int, s: String?): View {
                 val tv: TextView = LayoutInflater.from(this@FastSearchActivity).inflate(
@@ -344,7 +346,6 @@ class FastSearchActivity : BaseVbActivity<ActivityFastSearchBinding>(), TextWatc
         val density = resources.displayMetrics.density
         val accent = resolveSkinColor(R.attr.skin_accent)
         val primary = resolveSkinColor(R.attr.skin_text_primary)
-        val muted = resolveSkinColor(R.attr.skin_text_secondary)
         fun dp(v: Int) = (v * density + 0.5f).toInt()
         words.chunked(2).forEachIndexed { rowIndex, pair ->
             val row = LinearLayout(this)
@@ -364,7 +365,7 @@ class FastSearchActivity : BaseVbActivity<ActivityFastSearchBinding>(), TextWatc
                 numView.text = rank.toString()
                 numView.textSize = 14f
                 numView.gravity = Gravity.CENTER
-                numView.setTextColor(if (rank <= 3) accent else muted)
+                numView.setTextColor(if (rank <= 3) accent else primary)
                 numView.layoutParams = LinearLayout.LayoutParams(dp(22), ViewGroup.LayoutParams.WRAP_CONTENT)
 
                 val nameView = TextView(this)
@@ -389,6 +390,7 @@ class FastSearchActivity : BaseVbActivity<ActivityFastSearchBinding>(), TextWatc
             }
             container.addView(row)
         }
+        if (mBinding.etSearch.text.isNullOrEmpty()) showHotRank()
     }
 
     private fun resolveSkinColor(attr: Int): Int {
@@ -400,9 +402,34 @@ class FastSearchActivity : BaseVbActivity<ActivityFastSearchBinding>(), TextWatc
         }
     }
 
-    /**
-     * 联想搜索
-     */
+    /** 切回「热搜榜」视图 */
+    private fun showHotRank() {
+        mBinding.tvSuggestTitle.text = "热搜榜"
+        mBinding.flSuggest.visibility = View.GONE
+        mBinding.llHotRank.visibility = View.VISIBLE
+    }
+
+    /** 联想建议内嵌到卡片，替代原来的弹窗 */
+    private fun renderSuggestions(list: List<String>) {
+        mBinding.tvSuggestTitle.text = "搜索建议"
+        mBinding.llHotRank.visibility = View.GONE
+        mBinding.flSuggest.visibility = View.VISIBLE
+        mBinding.flSuggest.adapter = object : TagAdapter<String>(list) {
+            override fun getView(parent: FlowLayout, position: Int, s: String): View {
+                val tv: TextView = LayoutInflater.from(this@FastSearchActivity).inflate(
+                    R.layout.item_search_word_hot,
+                    mBinding.flSuggest, false
+                ) as TextView
+                tv.text = s
+                return tv
+            }
+        }
+        mBinding.flSuggest.setOnTagClickListener { _: View?, position: Int, _: FlowLayout? ->
+            search(list[position])
+            true
+        }
+    }
+
     private fun getSuggest(text: String) {
         // 同一时刻只允许一个联想请求，避免「庆余年」三个字发出三个请求、旧结果覆盖新结果
         val seq = suggestSeq.incrementAndGet()
@@ -425,7 +452,7 @@ class FastSearchActivity : BaseVbActivity<ActivityFastSearchBinding>(), TextWatc
                         LogUtils.d(th.toString())
                     }
                     if (titles.isNotEmpty()) {
-                        showSuggestDialog(titles)
+                        renderSuggestions(titles)
                     }
                 }
 
@@ -923,6 +950,7 @@ class FastSearchActivity : BaseVbActivity<ActivityFastSearchBinding>(), TextWatc
             suggestSeq.incrementAndGet()
             OkGo.getInstance().cancelTag("suggest")
             mSearchSuggestionsDialog?.dismiss()
+            showHotRank()
             hideHotAndHistorySearch(false)
         } else {
             // 停止输入 280ms 后才发联想请求，避免每敲一个字都打网络
