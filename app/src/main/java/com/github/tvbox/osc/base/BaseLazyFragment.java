@@ -14,6 +14,7 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
 
+import com.github.tvbox.osc.R;
 import com.github.tvbox.osc.callback.EmptyCallback;
 import com.github.tvbox.osc.callback.LoadingCallback;
 import com.kingja.loadsir.callback.Callback;
@@ -284,12 +285,21 @@ public abstract class BaseLazyFragment extends Fragment implements CustomAdapt {
     public void jumpActivity(Class<? extends BaseActivity> clazz) {
         Intent intent = new Intent(mContext, clazz);
         startActivity(intent);
+        overrideActivityTransition();
     }
 
     public void jumpActivity(Class<? extends BaseActivity> clazz, Bundle bundle) {
         Intent intent = new Intent(mContext, clazz);
         intent.putExtras(bundle);
         startActivity(intent);
+        overrideActivityTransition();
+    }
+
+    /** Fragment 的 startActivity 不经过 Activity 重写，这里补统一转场 */
+    private void overrideActivityTransition() {
+        if (getActivity() != null) {
+            getActivity().overridePendingTransition(R.anim.page_in, R.anim.page_out);
+        }
     }
 
     @Override

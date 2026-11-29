@@ -9,6 +9,7 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.Fragment
 import androidx.viewbinding.ViewBinding
+import com.github.tvbox.osc.R
 import com.github.tvbox.osc.callback.EmptyCallback
 import com.github.tvbox.osc.callback.LoadingCallback
 import com.kingja.loadsir.core.LoadService
@@ -111,12 +112,19 @@ abstract class BaseVbFragment<T : ViewBinding> : Fragment(), CustomAdapt {
     fun jumpActivity(clazz: Class<out BaseActivity?>?) {
         val intent = Intent(mContext, clazz)
         startActivity(intent)
+        overrideActivityTransition()
     }
 
     fun jumpActivity(clazz: Class<out BaseActivity?>?, bundle: Bundle?) {
         val intent = Intent(mContext, clazz)
         intent.putExtras(bundle!!)
         startActivity(intent)
+        overrideActivityTransition()
+    }
+
+    /** Fragment 的 startActivity 不经过 Activity 重写，这里补统一转场 */
+    private fun overrideActivityTransition() {
+        activity?.overridePendingTransition(R.anim.page_in, R.anim.page_out)
     }
 
     open override fun getSizeInDp(): Float {

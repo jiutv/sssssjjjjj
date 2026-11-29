@@ -199,6 +199,25 @@ public abstract class BaseActivity extends AppCompatActivity implements CustomAd
         startActivity(intent);
     }
 
+    /** 统一页面转场：淡入 + 轻微上浮，避免各页面默认转场不一致 */
+    @Override
+    public void startActivity(Intent intent) {
+        super.startActivity(intent);
+        overridePendingTransition(R.anim.page_in, R.anim.page_out);
+    }
+
+    @Override
+    public void startActivity(Intent intent, Bundle options) {
+        super.startActivity(intent, options);
+        overridePendingTransition(R.anim.page_in, R.anim.page_out);
+    }
+
+    @Override
+    public void finish() {
+        super.finish();
+        overridePendingTransition(R.anim.page_in, R.anim.page_out);
+    }
+
     public void jumpActivity(Class<? extends BaseActivity> clazz, Bundle bundle) {
         if (DetailActivity.class.isAssignableFrom(clazz) && Hawk.get(HawkConfig.BACKGROUND_PLAY_TYPE, 0) == 2) {
             //1.重新打开singleTask的页面(关闭小窗) 2.关闭画中画，重进detail再开启画中画会闪退
