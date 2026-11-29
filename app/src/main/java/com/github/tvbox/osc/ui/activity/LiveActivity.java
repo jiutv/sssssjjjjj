@@ -1699,6 +1699,22 @@ public class LiveActivity extends BaseActivity {
     }
 
     /**
+     * 直播订阅里的 ads 也并入广告拦截（点播配置的 ads 在 ApiConfig 里加载）
+     */
+    private void mergeLiveAds(com.google.gson.JsonObject obj) {
+        try {
+            if (!obj.has("ads") || !obj.get("ads").isJsonArray()) return;
+            for (com.google.gson.JsonElement ad : obj.getAsJsonArray("ads")) {
+                String host = ad.getAsString();
+                if (host != null && host.length() > 0 && !com.github.tvbox.osc.util.AdBlocker.hasHost(host)) {
+                    com.github.tvbox.osc.util.AdBlocker.addAdHost(host);
+                }
+            }
+        } catch (Throwable ignored) {
+        }
+    }
+
+    /**
      * 解析直播 JSON，兼容 {"groups":[...]}、裸数组、单个分组对象三种写法
      */
     private JsonArray parseJsonLives(String content) {
@@ -1709,6 +1725,7 @@ public class LiveActivity extends BaseActivity {
             }
             if (element.isJsonObject()) {
                 com.google.gson.JsonObject obj = element.getAsJsonObject();
+                mergeLiveAds(obj);
                 if (obj.has("groups") && obj.get("groups").isJsonArray()) {
                     return normalizeLives(obj.getAsJsonArray("groups"));
                 }

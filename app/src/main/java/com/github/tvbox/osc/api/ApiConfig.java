@@ -456,6 +456,8 @@ public class ApiConfig {
     }
 
     private void parseJson(String apiUrl, String jsonStr) {
+        // 重新加载订阅时重建广告规则，避免旧订阅残留、新订阅的 ads 不生效
+        AdBlocker.clear();
         JsonObject infoJson = new Gson().fromJson(jsonStr, JsonObject.class);
         // spider
         spider = DefaultConfig.safeJsonString(infoJson, "spider", "");
