@@ -124,7 +124,7 @@ abstract class BaseVbFragment<T : ViewBinding> : Fragment(), CustomAdapt {
 
     /** Fragment 的 startActivity 不经过 Activity 重写，这里补统一转场 */
     private fun overrideActivityTransition() {
-        activity?.overridePendingTransition(R.anim.page_in, R.anim.page_out)
+        activity?.overridePendingTransition(R.anim.page_in, R.anim.page_hold)
     }
 
     open override fun getSizeInDp(): Float {

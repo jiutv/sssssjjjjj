@@ -1,6 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 默认主题页面背景：透明，沿用 APP 原有明暗 windowBackground -->
-<shape xmlns:android="http://schemas.android.com/apk/res/android"
-    android:shape="rectangle">
-    <solid android:color="@android:color/transparent" />
-</shape>
+<!-- 默认主题页面背景：主题底色 + 顶部主色柔光（磨砂感） -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="?attr/skin_page" />
+        </shape>
+    </item>
+
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:type="radial"
+                android:centerX="0.5"
+                android:centerY="0.0"
+                android:gradientRadius="560dp"
+                android:startColor="?attr/skin_accent_soft"
+                android:endColor="@android:color/transparent" />
+        </shape>
+    </item>
+
+    <item>
+        <bitmap
+            android:alpha="0.45"
+            android:src="@drawable/bg_frost_noise"
+            android:tileMode="repeat" />
+    </item>
+
+</layer-list>

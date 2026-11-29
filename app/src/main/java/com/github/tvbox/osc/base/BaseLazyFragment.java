@@ -298,7 +298,7 @@ public abstract class BaseLazyFragment extends Fragment implements CustomAdapt {
     /** Fragment 的 startActivity 不经过 Activity 重写，这里补统一转场 */
     private void overrideActivityTransition() {
         if (getActivity() != null) {
-            getActivity().overridePendingTransition(R.anim.page_in, R.anim.page_out);
+            getActivity().overridePendingTransition(R.anim.page_in, R.anim.page_hold);
         }
     }
 

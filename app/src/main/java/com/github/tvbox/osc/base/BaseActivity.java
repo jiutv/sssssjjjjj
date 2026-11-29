@@ -199,23 +199,27 @@ public abstract class BaseActivity extends AppCompatActivity implements CustomAd
         startActivity(intent);
     }
 
-    /** 统一页面转场：淡入 + 轻微上浮，避免各页面默认转场不一致 */
+    /**
+     * 统一页面转场：新页淡入，旧页保持不透明。
+     * 关键点：不能两层同时淡出，否则中间会露出桌面（表现为返回时闪一下图标桌面）。
+     */
     @Override
     public void startActivity(Intent intent) {
         super.startActivity(intent);
-        overridePendingTransition(R.anim.page_in, R.anim.page_out);
+        overridePendingTransition(R.anim.page_in, R.anim.page_hold);
     }
 
     @Override
     public void startActivity(Intent intent, Bundle options) {
         super.startActivity(intent, options);
-        overridePendingTransition(R.anim.page_in, R.anim.page_out);
+        overridePendingTransition(R.anim.page_in, R.anim.page_hold);
     }
 
+    /** 返回：当前页淡出，上一页保持不动（不要给它加淡入，否则会先透明露出桌面） */
     @Override
     public void finish() {
         super.finish();
-        overridePendingTransition(R.anim.page_in, R.anim.page_out);
+        overridePendingTransition(R.anim.page_hold, R.anim.page_out);
     }
 
     public void jumpActivity(Class<? extends BaseActivity> clazz, Bundle bundle) {

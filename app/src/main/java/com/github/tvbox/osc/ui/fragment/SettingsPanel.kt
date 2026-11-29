@@ -452,7 +452,7 @@ class SettingsPanel(
         intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
         intent.putExtra(IntentKey.CACHE_CONFIG_CHANGED, true)
         activity.startActivity(intent)
-        activity.overridePendingTransition(R.anim.fade_in, R.anim.fade_out)
+        activity.overridePendingTransition(R.anim.fade_in, R.anim.page_hold)
     }
 
     /**

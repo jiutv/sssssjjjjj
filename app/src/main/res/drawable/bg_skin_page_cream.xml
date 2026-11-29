@@ -1,10 +1,34 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 奶油（浅色暖调）页面背景：奶油白渐变 -->
-<shape xmlns:android="http://schemas.android.com/apk/res/android"
-    android:shape="rectangle">
-    <gradient
-        android:angle="270"
-        android:endColor="@color/skin_cream_page"
-        android:startColor="@color/skin_cream_page_top"
-        android:type="linear" />
-</shape>
+<!-- 奶油（浅色暖调）页面背景：奶油白渐变 + 顶部焦糖色柔光 -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="270"
+                android:endColor="@color/skin_cream_page"
+                android:startColor="@color/skin_cream_page_top"
+                android:type="linear" />
+        </shape>
+    </item>
+
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:type="radial"
+                android:centerX="0.5"
+                android:centerY="0.0"
+                android:gradientRadius="520dp"
+                android:startColor="#1AA5653F"
+                android:endColor="#00A5653F" />
+        </shape>
+    </item>
+
+    <item>
+        <bitmap
+            android:alpha="0.45"
+            android:src="@drawable/bg_frost_noise"
+            android:tileMode="repeat" />
+    </item>
+
+</layer-list>

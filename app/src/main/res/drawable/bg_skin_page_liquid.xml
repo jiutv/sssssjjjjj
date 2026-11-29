@@ -1,10 +1,34 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 液态玻璃主题页面背景：近黑微渐变，模拟玻璃背后的深色空间 -->
-<shape xmlns:android="http://schemas.android.com/apk/res/android"
-    android:shape="rectangle">
-    <gradient
-        android:angle="270"
-        android:endColor="@color/skin_liquid_page"
-        android:startColor="@color/skin_liquid_page_top"
-        android:type="linear" />
-</shape>
+<!-- 液态玻璃主题页面背景：近黑微渐变 + 顶部白色柔光（磨砂反光） -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="270"
+                android:endColor="@color/skin_liquid_page"
+                android:startColor="@color/skin_liquid_page_top"
+                android:type="linear" />
+        </shape>
+    </item>
+
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:type="radial"
+                android:centerX="0.5"
+                android:centerY="0.0"
+                android:gradientRadius="520dp"
+                android:startColor="#14FFFFFF"
+                android:endColor="#00FFFFFF" />
+        </shape>
+    </item>
+
+    <item>
+        <bitmap
+            android:alpha="0.45"
+            android:src="@drawable/bg_frost_noise"
+            android:tileMode="repeat" />
+    </item>
+
+</layer-list>

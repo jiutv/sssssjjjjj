@@ -735,7 +735,7 @@ class SubscriptionActivity : BaseVbActivity<ActivitySubscriptionBinding>() {
             val intent = Intent(this, MainActivity::class.java)
             intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK)
             startActivity(intent)
-            overridePendingTransition(R.anim.fade_in, R.anim.fade_out)
+            overridePendingTransition(R.anim.fade_in, R.anim.page_hold)
         }
         super.finish()
     }
