@@ -17,7 +17,9 @@
         android:paddingHorizontal="10dp"
         android:paddingTop="@dimen/home_top_overlay_height"
         android:paddingBottom="@dimen/bottom_nav_overlay_padding"
-        android:clipToPadding="false" />
+        android:clipToPadding="false"
+        android:overScrollMode="never"
+        android:scrollbars="none" />
 
     <!-- 筛选：与首页顶部站点胶囊同一套磨砂玻璃样式 -->
     <TextView

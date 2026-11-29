@@ -9,6 +9,9 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_margin="3dp"
+    android:focusable="true"
+    android:focusableInTouchMode="true"
+    android:foreground="@drawable/selector_home_item_focus"
     app:hl_cornerRadius="14dp">
 
     <LinearLayout
@@ -44,7 +47,7 @@
                     android:padding="5dp"
                     android:singleLine="true"
                     android:textColor="?attr/skin_on_accent"
-                    android:textSize="10dp"
+                    android:textSize="10sp"
                     tools:text="1970" />
             </com.lihang.ShadowLayout>
 
