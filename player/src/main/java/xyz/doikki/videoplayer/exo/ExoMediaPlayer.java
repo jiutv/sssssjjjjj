@@ -39,6 +39,15 @@ public class ExoMediaPlayer extends AbstractPlayer implements Player.Listener {
     private boolean mIsPreparing;
 
     private LoadControl mLoadControl;
+
+    private static int sMinBufferMs = 15000;
+    private static int sMaxBufferMs = 50000;
+
+    /** 外部按设置调整缓冲档位，下次创建播放器时生效 */
+    public static void setBufferDurations(int minMs, int maxMs) {
+        if (minMs > 0) sMinBufferMs = minMs;
+        if (maxMs > 0) sMaxBufferMs = maxMs;
+    }
     private DefaultRenderersFactory mRenderersFactory;
     private DefaultTrackSelector mTrackSelector;
 
@@ -63,9 +72,9 @@ public class ExoMediaPlayer extends AbstractPlayer implements Player.Listener {
             mTrackSelector = new DefaultTrackSelector(mAppContext);
         }
         if (mLoadControl == null) {
-            // 加大缓冲，直播/弱网下减少卡顿与花屏：最小15s，最大50s
+            // 缓冲时长由外部按设置调整，默认最小15s、最大50s
             mLoadControl = new DefaultLoadControl.Builder()
-                    .setBufferDurationsMs(15000, 50000, 1500, 3000)
+                    .setBufferDurationsMs(sMinBufferMs, sMaxBufferMs, 1500, 3000)
                     .setPrioritizeTimeOverSizeThresholds(true)
                     .build();
         }

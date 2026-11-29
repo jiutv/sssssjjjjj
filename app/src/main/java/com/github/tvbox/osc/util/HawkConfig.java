@@ -62,6 +62,22 @@ public class HawkConfig {
      */
     public static final String VIDEO_PURIFY = "video_purify";
     /**
+     * 自定义 UA，空则使用默认随机 UA
+     */
+    public static final String CUSTOM_UA = "custom_ua";
+    /**
+     * 播放缓冲档位 0默认(15s/50s) 1小(8s/30s) 2大(30s/120s)
+     */
+    public static final String PLAYER_BUFFER = "player_buffer";
+    /**
+     * 自动跳过片头
+     */
+    public static final String SKIP_OPENING = "skip_opening";
+    /**
+     * 自动跳过的片头秒数
+     */
+    public static final String SKIP_OPENING_SECONDS = "skip_opening_seconds";
+    /**
      * 长按的倍速播放设置
      */
     public static final String VIDEO_SPEED = "video_speed";

@@ -5425,6 +5425,18 @@ public class UA {
         return uas[key];
     }
 
+    /**
+     * 优先使用设置里的自定义 UA，未设置时回退默认
+     */
+    public static String getUserAgent() {
+        try {
+            String custom = com.orhanobut.hawk.Hawk.get(HawkConfig.CUSTOM_UA, "");
+            if (custom != null && custom.trim().length() > 0) return custom.trim();
+        } catch (Throwable ignored) {
+        }
+        return random();
+    }
+
     public static String random() {
         try {
             InputStream fis = App.getInstance().getAssets().open("ua.db");

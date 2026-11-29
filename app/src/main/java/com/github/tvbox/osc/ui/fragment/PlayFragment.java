@@ -79,6 +79,7 @@ import com.github.tvbox.osc.util.M3u8;
 import com.github.tvbox.osc.util.DefaultConfig;
 import com.github.tvbox.osc.util.DanmuHelper;
 import com.github.tvbox.osc.util.HawkConfig;
+import com.github.tvbox.osc.util.UA;
 import com.github.tvbox.osc.util.LOG;
 import com.github.tvbox.osc.util.MD5;
 import com.github.tvbox.osc.util.PlayerHelper;
@@ -242,6 +243,10 @@ public class PlayFragment extends BaseLazyFragment {
             e.printStackTrace();
         }
         long skip = st * 1000L;
+        if (Hawk.get(HawkConfig.SKIP_OPENING, false)) {
+            int sec = Hawk.get(HawkConfig.SKIP_OPENING_SECONDS, 90);
+            if (sec > 0) skip = Math.max(skip, sec * 1000L);
+        }
         Object theCache=CacheManager.getCache(MD5.string2MD5(url));
         if (theCache == null) {
             return skip;
@@ -259,6 +264,19 @@ public class PlayFragment extends BaseLazyFragment {
             System.out.println("Value cannot be converted to long.");
         }
         return Math.max(rec, skip);
+    }
+
+    private void applyPlayerBuffer() {
+        int level = Hawk.get(HawkConfig.PLAYER_BUFFER, 0);
+        int min = 15000, max = 50000;
+        if (level == 1) {
+            min = 8000;
+            max = 30000;
+        } else if (level == 2) {
+            min = 30000;
+            max = 120000;
+        }
+        xyz.doikki.videoplayer.exo.ExoMediaPlayer.setBufferDurations(min, max);
     }
 
     private void initView() {
@@ -1039,11 +1057,12 @@ public class PlayFragment extends BaseLazyFragment {
                     hideTip();
                     PlayerHelper.updateCfg(mVideoView, mVodPlayerCfg);
                     mVideoView.setProgressKey(progressKey);
-                    if (headers != null) {
-                        mVideoView.setUrl(finalUrl, headers);
-                    } else {
-                        mVideoView.setUrl(finalUrl);
+                    applyPlayerBuffer();
+                    HashMap<String, String> playHeaders = headers != null ? new HashMap<>(headers) : new HashMap<>();
+                    if (!playHeaders.containsKey("User-Agent")) {
+                        playHeaders.put("User-Agent", UA.getUserAgent());
                     }
+                    mVideoView.setUrl(finalUrl, playHeaders);
                     mVideoView.start();
                     mController.resetSpeed();
                     if (mDanmuController != null) {

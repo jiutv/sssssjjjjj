@@ -370,6 +370,72 @@ class SettingsPanel(
             binding.switchVideoPurify.isChecked = newConfig
             Hawk.put(HawkConfig.VIDEO_PURIFY, newConfig)
         }
+
+        binding.switchSkipOpening.isChecked = Hawk.get(HawkConfig.SKIP_OPENING, false)
+        binding.llSkipOpening.setOnClickListener { v: View? ->
+            FastClickCheckUtil.check(v)
+            val newConfig = !Hawk.get(HawkConfig.SKIP_OPENING, false)
+            binding.switchSkipOpening.isChecked = newConfig
+            Hawk.put(HawkConfig.SKIP_OPENING, newConfig)
+        }
+
+        binding.tvSkipOpeningSeconds.text = Hawk.get(HawkConfig.SKIP_OPENING_SECONDS, 90).toString() + " 秒"
+        binding.llSkipOpeningSeconds.setOnClickListener { v: View? ->
+            FastClickCheckUtil.check(v)
+            val types = arrayListOf("30 秒", "60 秒", "90 秒", "120 秒", "150 秒")
+            val values = arrayListOf(30, 60, 90, 120, 150)
+            val defaultPos = values.indexOf(Hawk.get(HawkConfig.SKIP_OPENING_SECONDS, 90)).coerceAtLeast(0)
+            val dialog = SelectDialog<String>(activity)
+            dialog.setTip("请选择跳过时长")
+            dialog.setAdapter(object : SelectDialogInterface<String?> {
+                override fun click(value: String?, pos: Int) {
+                    Hawk.put(HawkConfig.SKIP_OPENING_SECONDS, values[pos])
+                    binding.tvSkipOpeningSeconds.text = types[pos]
+                }
+
+                override fun getDisplay(name: String?): String {
+                    return name ?: ""
+                }
+            }, SelectDialogAdapter.stringDiff, types, defaultPos)
+            dialog.show()
+        }
+
+        binding.tvPlayBuffer.text = bufferName(Hawk.get(HawkConfig.PLAYER_BUFFER, 0))
+        binding.llPlayBuffer.setOnClickListener { v: View? ->
+            FastClickCheckUtil.check(v)
+            val types = arrayListOf("默认(15-50s)", "小(8-30s)", "大(30-120s)")
+            val defaultPos = Hawk.get(HawkConfig.PLAYER_BUFFER, 0).coerceIn(0, 2)
+            val dialog = SelectDialog<String>(activity)
+            dialog.setTip("请选择缓冲档位，重新播放生效")
+            dialog.setAdapter(object : SelectDialogInterface<String?> {
+                override fun click(value: String?, pos: Int) {
+                    Hawk.put(HawkConfig.PLAYER_BUFFER, pos)
+                    binding.tvPlayBuffer.text = types[pos]
+                }
+
+                override fun getDisplay(name: String?): String {
+                    return name ?: ""
+                }
+            }, SelectDialogAdapter.stringDiff, types, defaultPos)
+            dialog.show()
+        }
+
+        binding.tvCustomUa.text = Hawk.get(HawkConfig.CUSTOM_UA, "").ifEmpty { "默认" }
+        binding.llCustomUa.setOnClickListener { v: View? ->
+            FastClickCheckUtil.check(v)
+            XPopup.Builder(activity)
+                .asInputConfirm(
+                    "自定义 UA",
+                    "留空则使用默认随机 UA",
+                    Hawk.get(HawkConfig.CUSTOM_UA, "")
+                ) { text ->
+                    val ua = text?.trim().orEmpty()
+                    Hawk.put(HawkConfig.CUSTOM_UA, ua)
+                    binding.tvCustomUa.text = if (ua.isEmpty()) "默认" else ua
+                    ToastUtils.showShort("已保存，重新播放生效（接口请求需重启）")
+                }
+                .show()
+        }
         binding.switchIjkCachePlay.isChecked = Hawk.get(HawkConfig.IJK_CACHE_PLAY, false)
         binding.llIjkCachePlay.setOnClickListener { v: View? ->
             FastClickCheckUtil.check(v)
@@ -422,6 +488,14 @@ class SettingsPanel(
             }
         }.start()
         ToastUtils.showLong("缓存已清空")
+    }
+
+    private fun bufferName(level: Int): String {
+        return when (level) {
+            1 -> "小(8-30s)"
+            2 -> "大(30-120s)"
+            else -> "默认(15-50s)"
+        }
     }
 
     private fun getHomeRecName(type: Int): String {
