@@ -54,14 +54,18 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginHorizontal="14dp"
-                    android:layout_marginTop="16dp"
+                    android:layout_marginTop="0dp"
                     android:background="?attr/skin_card_bg"
                     android:orientation="horizontal"
                     android:padding="12dp">
 
                     <FrameLayout
+                        android:id="@+id/ivPosterWrap"
                         android:layout_width="112dp"
-                        android:layout_height="160dp">
+                        android:layout_height="160dp"
+                        android:background="?android:selectableItemBackground"
+                        android:clickable="true"
+                        android:focusable="true">
 
                         <ImageView
                             android:id="@+id/ivPoster"
@@ -100,8 +104,8 @@
                                 android:layout_height="wrap_content"
                                 android:layout_gravity="bottom"
                                 android:layout_marginLeft="8dp"
-                                android:text="详情 >>"
-                                android:textColor="?attr/skin_text_primary"
+                                android:text="详情 ›"
+                                android:textColor="?attr/skin_text_secondary"
                                 android:textSize="12sp" />
                         </LinearLayout>
 
@@ -360,7 +364,7 @@
                             android:layout_centerVertical="true"
                             android:text="播放源"
                             android:textColor="?attr/skin_text_primary"
-                            android:textSize="15sp"
+                            android:textSize="16sp"
                             android:textStyle="bold"
                             android:drawableLeft="@drawable/bg_section_bar"
                             android:drawablePadding="7dp" />
@@ -457,7 +461,7 @@
                         android:layout_height="wrap_content"
                         android:text="线路"
                         android:textColor="?attr/skin_text_primary"
-                        android:textSize="15sp"
+                        android:textSize="16sp"
                         android:textStyle="bold"
                         android:layout_centerVertical="true"
                         android:drawableLeft="@drawable/bg_section_bar"
@@ -500,7 +504,7 @@
                         android:layout_height="wrap_content"
                         android:text="选集"
                         android:textColor="?attr/skin_text_primary"
-                        android:textSize="15sp"
+                        android:textSize="16sp"
                         android:layout_centerVertical="true"
                         android:textStyle="bold"
                         android:drawableLeft="@drawable/bg_section_bar"
@@ -581,5 +585,16 @@
         android:id="@+id/previewPlayer"
         android:layout_width="match_parent"
         android:layout_height="250dp" />
+
+    <!-- 播放器底部渐变：只覆盖视频下缘，让画面渐隐到下方内容，避免硬切 -->
+    <View
+        android:id="@+id/vPlayerBottomScrim"
+        android:layout_width="match_parent"
+        android:layout_height="80dp"
+        android:layout_gravity="top"
+        android:layout_marginTop="170dp"
+        android:background="@drawable/bg_player_bottom_scrim"
+        android:clickable="false"
+        android:focusable="false" />
 
 </FrameLayout>

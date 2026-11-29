@@ -281,6 +281,15 @@ public class DetailActivity extends BaseVbActivity<ActivityDetailBinding> {
                     .asCustom(new VideoDetailDialog(this, vodInfo))
                     .show();
         });
+        // 点海报同样弹出详情弹窗
+        mBinding.ivPosterWrap.setOnClickListener(view -> {
+            if (!ensureDetailReady()) return;
+            new XPopup.Builder(this)
+                    .isViewMode(true)
+                    .hasNavigationBar(false)
+                    .asCustom(new VideoDetailDialog(this, vodInfo))
+                    .show();
+        });
         findViewById(R.id.llDownload).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
@@ -852,7 +861,7 @@ public class DetailActivity extends BaseVbActivity<ActivityDetailBinding> {
         mBinding.hsvSeriesJump.setVisibility(View.VISIBLE);
         int step = SERIES_SEGMENT_SIZE;
         int textColor = resolveSkinColor(R.attr.skin_text_secondary);
-        int selectedColor = resolveSkinColor(R.attr.skin_text_primary);
+        int selectedColor = resolveSkinColor(R.attr.skin_accent);
         for (int i = 0; i * step < total; i++) {
             int start = i * step;
             int end = Math.min(start + step, total);
@@ -879,18 +888,19 @@ public class DetailActivity extends BaseVbActivity<ActivityDetailBinding> {
             tv.setText(label);
             tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
             tv.setTextColor(active ? selectedColor : textColor);
-            int padX = (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 12, getResources().getDisplayMetrics());
-            int padY = (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 5, getResources().getDisplayMetrics());
+            int padX = (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 8, getResources().getDisplayMetrics());
+            int padY = (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 4, getResources().getDisplayMetrics());
             tv.setPadding(padX, padY, padX, padY);
-            android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
-            bg.setCornerRadius(padY * 1.2f);
+            // 轻量化：不再给每个分段描边，选中只用一个很淡的 accent 底 + accent 文字色区分
             if (active) {
-                bg.setColor(0x33FFFFFF);
-                bg.setStroke(1, 0xFF3B7BFF);
+                android.graphics.drawable.GradientDrawable bg =
+                        new android.graphics.drawable.GradientDrawable();
+                bg.setCornerRadius(padY * 1.5f);
+                bg.setColor(resolveSkinColor(R.attr.skin_accent_soft));
+                tv.setBackground(bg);
             } else {
-                bg.setStroke(1, 0x33888888);
+                tv.setBackground(null);
             }
-            tv.setBackground(bg);
             int margin = (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 6, getResources().getDisplayMetrics());
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
             lp.setMargins(margin / 2, 0, margin / 2, 0);
